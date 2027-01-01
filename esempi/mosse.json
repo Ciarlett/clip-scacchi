@@ -1,0 +1,81 @@
+{
+ "bianco": "SN3K3E",
+ "nero": "pisello-ermetico",
+ "risultato": "0-1",
+ "basso": "nero",
+ "durata": 20.68,
+ "mosse": [
+  {
+   "san": "e4",
+   "q": "best",
+   "t": 1.18,
+   "lato": "bianco"
+  },
+  {
+   "san": "e5",
+   "q": "best",
+   "t": 2.11,
+   "lato": "nero"
+  },
+  {
+   "san": "Bc4",
+   "q": "good",
+   "t": 3.04,
+   "lato": "bianco"
+  },
+  {
+   "san": "Nf6",
+   "q": "best",
+   "t": 3.97,
+   "lato": "nero"
+  },
+  {
+   "san": "Nf3",
+   "q": "good",
+   "t": 4.89,
+   "lato": "bianco"
+  },
+  {
+   "san": "Ng4",
+   "q": "blunder",
+   "t": 5.82,
+   "lato": "nero"
+  },
+  {
+   "san": "Nxe5",
+   "q": "blunder",
+   "t": 7.22,
+   "lato": "bianco"
+  },
+  {
+   "san": "Qe7",
+   "q": "blunder",
+   "t": 8.61,
+   "lato": "nero"
+  },
+  {
+   "san": "Nxf7",
+   "q": "mistake",
+   "t": 10.0,
+   "lato": "bianco"
+  },
+  {
+   "san": "Qc5",
+   "q": "mistake",
+   "t": 10.93,
+   "lato": "nero"
+  },
+  {
+   "san": "Nxh8",
+   "q": "blunder",
+   "t": 11.86,
+   "lato": "bianco"
+  },
+  {
+   "san": "Qxf2#",
+   "q": "mate",
+   "t": 15.11,
+   "lato": "nero"
+  }
+ ]
+}
