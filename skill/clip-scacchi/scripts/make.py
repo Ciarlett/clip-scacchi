@@ -1,6 +1,6 @@
 """python3 make.py LINK_O_PGN --user NOME [--plies 12] [--out cartella] [--stills]"""
 import argparse,json,os,subprocess,sys,multiprocessing as mp,re
-import fetch,analyze,render
+import fetch,analyze,render,audio
 def work(a):
     C,ids,path=a; ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{render.W}x{render.H}','-r',str(render.FPS),'-i','-','-c:v','libx264','-preset','medium','-crf','15','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709',path],stdin=subprocess.PIPE)
     for i in ids: ff.stdin.write(C.frame(i).tobytes())
@@ -21,7 +21,7 @@ def main():
     assert not any(r),'errore codifica'
     open(f'{a.out}/_l.txt','w').write(''.join(f"file '{os.path.abspath(x)}'\n" for x in parts))
     base='scacchi_'+re.sub(r'[^\w-]','',g['white'])+'_vs_'+re.sub(r'[^\w-]','',g['black'])
-    o=f'{a.out}/{base}.mp4'   # solo immagini: nessuna traccia audio
-    subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'{a.out}/_l.txt','-an','-c:v','copy','-movflags','+faststart',o],check=True); print(o)
-    for x in parts+[f'{a.out}/_l.txt']: os.path.exists(x) and os.remove(x)
+    o=f'{a.out}/{base}.mp4'; w=audio.build(C,f'{a.out}/_a.wav')   # solo effetti sonori
+    subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'{a.out}/_l.txt','-i',w,'-c:v','copy','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',o],check=True); print(o)
+    for x in parts+[f'{a.out}/_l.txt',w]: os.path.exists(x) and os.remove(x)
 if __name__=='__main__': main()

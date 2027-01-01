@@ -1,13 +1,13 @@
 ---
 name: clip-scacchi
-description: Crea il video verticale animato delle ultime mosse di una partita a scacchi. Usala quando l'utente manda un link di una partita chess.com o un PGN e vuole la clip, il video o le ultime mosse. Il video è sempre senza audio.
+description: Crea il video verticale animato delle ultime mosse di una partita a scacchi. Usala quando l'utente manda un link di una partita chess.com o un PGN e vuole la clip, il video o le ultime mosse. Il video ha gli effetti sonori, mai la musica.
 ---
 
 # Clip scacchi
 
 Da un link chess.com (o PGN) a un video 1080x1350, 30 fps, con le ultime mosse animate: telecamera in movimento, pezzi che si frantumano, raggi, frecce, simboli di valutazione, finale con titolo a caselle.
 
-**Il video è sempre muto.** Non aggiungere mai musica, effetti sonori o voce, e non proporli: l'utente mette il suono da sé, per esempio dall'app di TikTok.
+**Il video ha sempre gli effetti sonori e mai la musica.** Colpi sul legno, fruscii, vetro che si rompe, bassi sulle catture, tensione prima del matto: li crea `audio.py`, a tempo con le mosse. Non aggiungere canzoni o voce e non proporle: se l'utente vuole un brano, lo mette da sé, per esempio dall'app di TikTok.
 
 ## Costo
 
@@ -16,7 +16,7 @@ Il video si genera qui, senza crediti: costa 0. Dillo in una riga prima di parti
 ## Preparazione (una volta per conversazione)
 
 ```bash
-pip install --break-system-packages -q python-chess cairosvg opencv-python-headless numpy fonttools
+pip install --break-system-packages -q python-chess cairosvg opencv-python-headless numpy scipy fonttools
 which stockfish || ls /usr/games/stockfish || (apt-get update -q && apt-get install -y -q stockfish)
 ```
 
@@ -36,7 +36,7 @@ python3 make.py "<link>" --user <nome utente chess.com> --out /home/claude/clip
 - `--stills 3.2,9,15`: salva solo i fotogrammi a quei secondi, per un controllo veloce.
 - Servono circa 2-4 minuti per 12 mosse: usa un timeout di 600000. Oltre 24 mosse esegui in sottofondo.
 
-Il comando scrive un solo file MP4, senza traccia audio.
+Il comando scrive un solo file MP4 con gli effetti sonori.
 
 ## Trovare la partita
 
@@ -49,7 +49,7 @@ I dati arrivano dall'API pubblica ufficiale `api.chess.com`, che cerca per gioca
 ## Controllo e consegna
 
 1. Estrai 6-8 fotogrammi dal video finito e guardali: pezzi al posto giusto, titolo leggibile, nomi corretti.
-2. Controlla che non ci sia audio: `ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 <file>` non deve stampare nulla.
+2. Controlla che l'audio ci sia: `ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 <file>` deve stampare `audio`.
 3. Invia il file con una riga di contesto.
 4. I simboli sono calcolati con Stockfish, quindi possono differire da quelli di chess.com. Dillo la prima volta.
 
@@ -57,6 +57,7 @@ I dati arrivano dall'API pubblica ufficiale `api.chess.com`, che cerca per gioca
 
 - `render.py`: colori in `PAL`, `LIGHT`, `DARK`; ritmo in `BEAT` e `T0` (129,2 BPM, una mossa ogni 2 battiti); titoli finali in `TITLES`.
 - `pieces.py`: pezzi, simboli e caselle con le lettere, disegnati in vettoriale.
+- `audio.py`: effetti sonori.
 - `analyze.py`: soglie dei simboli.
 
 I font in `fonts/` (Unbounded, Syne, Montserrat) hanno licenza SIL OFL.
