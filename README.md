@@ -62,6 +62,7 @@ python3 make.py "https://www.chess.com/game/live/191457952424" --user pisello-er
 3. Cambia `esempi/partita.pgn` con la tua partita.
 
 GitHub rigenera video, anteprima, banner e skill.
+Se usi il sito con GitHub Actions, alla fine apri **Actions → Deploy static content to Pages → Run workflow** per pubblicare la nuova clip.
 
 ## Com'è fatto
 
