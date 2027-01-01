@@ -16,7 +16,8 @@ def back(x): x=cl(x); return 1+2.2*(x-1)**3+1.2*(x-1)**2
 TITLES={'checkmated':('SCACCO','MATTO'),'resigned':('VITTORIA','PER RESA'),'timeout':('TEMPO','SCADUTO'),'abandoned':('VITTORIA',''),
  'stalemate':('STALLO',''),'agreed':('PATTA',''),'repetition':('PATTA',''),'insufficient':('PATTA',''),'50move':('PATTA',''),'timevsinsufficient':('PATTA','')}
 class Clip:
-    def __init__(s,game,start,an):
+    def __init__(s,game,start,an,ritmo=None):
+        s.ritmo=ritmo; BEAT=s.beat=ritmo['battito'] if ritmo else globals()['BEAT']   # ritmo: tempi presi dalla canzone dell'utente
         s.g=game; b=chess.Board(start); s.an=an
         u=(game.get('user') or '').lower(); res=game['result']
         last=not b.turn if len(an)%2==0 else b.turn
@@ -37,11 +38,12 @@ class Clip:
             gap=2 if i==0 else (7 if a['mate'] else 4 if (a['q'] in('brilliant','great') or (lastm and len(an)>1)) else 2)
             if i and s.ev[-1]['big'] and not a['mate'] and gap==2: gap=3
             if i: t+=gap*BEAT
+            if ritmo: gap=(ritmo['tempi'][i]-ritmo['tempi'][i-1])/BEAT if i else 2; t=ritmo['tempi'][i]   # una mossa a battito
             pid=st[m.from_square]; vs=None
             if b.is_en_passant(m): vs=chess.square(chess.square_file(m.to_square),chess.square_rank(m.from_square))
             elif b.is_capture(m): vs=m.to_square
             beams0=None
-            e=dict(t=t,pick=t-(min(gap,6)*BEAT*.52 if i else .9),m=m,side=side,k='h' if side==s.hero else 'o',pid=pid,victim=st.get(vs) if vs is not None else None,vs=vs,big=big,gap=gap,**{k:a[k] for k in('q','check','mate','san')})
+            e=dict(t=t,pick=t-(min(gap,6)*BEAT*(.52 if not ritmo or gap<3 else .8) if i else min(.9,t*.8)),m=m,side=side,k='h' if side==s.hero else 'o',pid=pid,victim=st.get(vs) if vs is not None else None,vs=vs,big=big,gap=gap,**{k:a[k] for k in('q','check','mate','san')})
             vt=s.types[st[vs]][0] if vs is not None else None
             e['pow']=1. if a['mate'] else .85 if big else {'q':.75,'r':.6,'n':.45,'b':.45,'p':.32}.get(vt,.0) if vt else (.2 if a['check'] else 0)
             if vs is not None: del st[vs]
@@ -60,7 +62,9 @@ class Clip:
             q=b.king(not s.winner); s.loser_king=(q,st[q])
         s.t_sh=s.tl+(4 if L['mate'] else 3)*BEAT if s.loser_king else None
         s.t_title=(s.t_sh or s.tl)+2*BEAT
-        s.end=s.t_title+6*BEAT; s.fk='h' if s.winner in(None,s.hero) else 'o'
+        s.end=s.t_title+6*BEAT
+        if ritmo: s.t_sh=ritmo['rottura'] if s.loser_king else None; s.t_title=ritmo['titolo']; s.end=ritmo['fine']
+        s.polso=np.array([b for b in ritmo['battiti'] if b<s.end]) if ritmo else None; s.fk='h' if s.winner in(None,s.hero) else 'o'
         s._camera()
         s.labels=(A.label(s.names[1],True,'#c43c52'),A.label('@'+s.names[0],False,''))
         s.noise=s._noise()
@@ -126,6 +130,9 @@ class Clip:
         return np.array([cx,cy,zoom,sg*3.2])
     def hom(s,t):
         x=cl(t*240,0,len(s.cam)-1.001); i=int(x); cx,cy,z,r=s.cam[i]*(1-x+i)+s.cam[i+1]*(x-i); r=math.radians(r)
+        if s.polso is not None:   # la camera pulsa a tempo, piu' forte dopo lo stacco
+            j=np.searchsorted(s.polso,t,'right')-1
+            if j>=0: z*=1+(.040 if t>=s.tl-.01 else .016)*math.exp(-(t-s.polso[j])*8)
         q,w=math.cos(r)*z,math.sin(r)*z
         R=np.array([[q,-w,-q*cx+w*cy],[w,q,-w*cx-q*cy],[0,0,1.]])
         per=np.array([[1,0,W/2],[0,1,H/2],[0,0,1.]])@np.array([[1,0,0],[0,1,0],[.00006*math.sin(t*.9),-.00007+.00005*math.cos(t*.7),1.]])
@@ -296,7 +303,7 @@ class Clip:
             R=im[y0:y1,x0:x1]; m=m[y0:y1,x0:x1,None]; e=e[y0:y1,x0:x1]; ge=cv2.GaussianBlur(e,(0,0),9)[...,None]*3.5; cc=PAL[k]['strong']
             R*=1-m*.78*al; R+=cc*m*.78*al; R+=PAL[k]['glow']*ge*.8*al; R+=(np.array([1,.97,.95],np.float32)*e[...,None]*.85*al)
         if prev and prev['check'] and not prev['mate']:
-            a=t-prev['t']; g=ease_out((a-.12)/.28); al=1-ss((a-BEAT*2)/.3) 
+            a=t-prev['t']; g=ease_out((a-.12)/.28); al=1-ss((a-s.beat*2)/.3) 
             if al>0: arrow(s.xy(prev['m'].to_square),s.xy(prev['king']),prev['k'],g,al)
         if act and act['mate']:
             u=(act['t']-t)/(act['t']-act['pick']); g=ease_out((.95-u)/.25); arrow(s.xy(act['m'].from_square),s.xy(act['m'].to_square),act['k'],g,.85*ss((u-.06)/.08))

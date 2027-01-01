@@ -1,0 +1,37 @@
+<style>
+.t{display:grid;grid-template-columns:repeat(7,1fr);max-width:336px;margin:0 0 20px;border-radius:8px;overflow:hidden;border:0.5px solid var(--border-strong)}
+.t b{aspect-ratio:1;display:grid;place-items:center;font-size:22px;font-weight:500}
+.l{font-size:14px;color:var(--text-secondary);display:block;margin:0 0 6px}
+.x{font-size:13px;color:var(--text-danger);min-height:18px;margin:4px 0 8px}
+.r{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:10px 0;border-top:0.5px solid var(--border)}
+.r strong{display:block;font-size:16px;font-weight:500;color:var(--text-primary)}
+.r small{display:block;font-size:13px;line-height:1.5;color:var(--text-secondary)}
+.s{width:52px;height:32px;border-radius:16px;padding:3px;border:0;background:var(--border-stronger);display:flex;flex:none}
+.s i{width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.s[aria-checked=true]{background:var(--fill-accent)}.s[aria-checked=true] i{transform:translateX(20px)}
+</style>
+<h2 class="sr-only">Pannello per creare una clip di scacchi: link, suoni e musica</h2>
+<div class="t" id="ti" aria-hidden="true"></div>
+<label class="l" for="lk">Link della partita</label>
+<input id="lk" type="url" inputmode="url" placeholder="https://www.chess.com/game/live/…" style="width:100%;height:44px" aria-describedby="ek">
+<p class="x" id="ek" aria-live="polite"></p>
+<label class="l" for="ut">Il tuo nome utente chess.com</label>
+<input id="ut" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%;height:44px" aria-describedby="eu">
+<p class="x" id="eu" aria-live="polite"></p>
+<div class="r"><span><strong id="ts">Effetti sonori</strong><small id="ds"></small></span><button class="s" id="su" role="switch" aria-checked="true" aria-labelledby="ts" aria-describedby="ds"><i></i></button></div>
+<div class="r" style="border-bottom:0.5px solid var(--border)"><span><strong id="tm">La tua musica</strong><small id="dm"></small></span><button class="s" id="mu" role="switch" aria-checked="false" aria-labelledby="tm" aria-describedby="dm"><i></i></button></div>
+<button id="go" style="width:100%;min-height:52px;margin-top:16px;font-size:17px;font-weight:500;background:var(--fill-brand);color:var(--on-brand);border:0">Genera la clip ↗</button>
+<p id="st" aria-live="polite" style="font-size:13px;color:var(--text-secondary);margin:8px 0 0">Costo: 0 €. Pochi minuti di attesa.</p>
+<script>
+const INIZIO={link:"",utente:""};
+const $=i=>document.getElementById(i),on=i=>$(i).getAttribute("aria-checked")==="true";
+["CLIP   ","SCACCHI"].forEach((w,r)=>[...w].forEach((c,i)=>{const b=document.createElement("b"),s=(i+r)%2;b.textContent=c.trim();b.style.cssText=s?"background:#10121f;color:#fff":r?"background:#fff;color:#10121f":"background:#6fa8f5;color:#10121f";$("ti").append(b)}));
+function testi(){$("ds").textContent=!on("su")?"Spenti":on("mu")?"Colpi di basso 808 sulle mosse":"Legno, frantumi e colpi sulle mosse";$("dm").textContent=on("mu")?"Allega il file audio in chat. Una mossa per battito, quella finale sullo stacco.":"Nessuna musica"}
+for(const i of["su","mu"])$(i).onclick=()=>{$(i).setAttribute("aria-checked",!on(i));testi()};testi();
+$("lk").value=INIZIO.link;$("ut").value=INIZIO.utente;$("lk").oninput=()=>$("ek").textContent="";$("ut").oninput=()=>$("eu").textContent="";
+$("go").onclick=()=>{const l=($("lk").value.match(/https?:\/\/\S*chess\.com\/\S*\d{6,}\S*/)||[])[0],u=$("ut").value.trim();
+if(!l){$("ek").textContent="Incolla il link di una partita chess.com";$("lk").focus();return}
+if(!/^[\w-]{2,30}$/.test(u)){$("eu").textContent="Scrivi il nome utente di uno dei due giocatori";$("ut").focus();return}
+sendPrompt(`Genera la clip di scacchi: ${l} | utente ${u} | suoni ${on("su")?"on":"off"} | musica ${on("mu")?"allegata":"no"}`);
+$("st").textContent=on("mu")?"Richiesta inviata. Se non l'hai ancora fatto, allega la musica in chat.":"Richiesta inviata: la clip arriva qui in chat."};
+</script>
