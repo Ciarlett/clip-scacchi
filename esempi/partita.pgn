@@ -4,6 +4,7 @@
 [Black "pisello-ermetico"]
 [Result "0-1"]
 [Termination "pisello-ermetico won by checkmate"]
+[ECO "C24"]
 [Link "https://www.chess.com/game/live/191457952424"]
 
 1. e4 e5 2. Bc4 Nf6 3. Nf3 Ng4 4. Nxe5 Qe7 5. Nxf7 Qc5 6. Nxh8 Qxf2# 0-1

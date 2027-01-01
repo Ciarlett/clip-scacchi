@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="it"><meta charset="utf-8"><title>Copertina</title>
+<!-- Pagina usata solo da grafica.py per fotografare la scena 3D. -->
+<link rel="stylesheet" href="../sito/stile.css">
+<style>body{margin:0;overflow:hidden;--tess:82px}canvas{display:block}#t{position:absolute;left:44px;top:50%;transform:translateY(-50%)}#t[hidden]{display:none}.lett{animation:none;font-family:Unbounded;font-weight:800}.guida{font-size:34px;margin:0}</style>
+<canvas id="c"></canvas><div class="velo"></div>
+<div id="t"><span class="parola r1">CLIP</span><span class="parola r2">SCACCHI</span><p class="guida">Il finale della tua<br>partita, in video</p></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+for(const p of document.querySelectorAll('.parola'))p.innerHTML=[...p.textContent].map(c=>`<span class="lett">${c}</span>`).join('');
+try{await document.fonts.load('800 20px Unbounded');await document.fonts.load('700 20px Montserrat');const{crea}=await import('../sito/scena.js');const s=await crea(document.getElementById('c'),{qualita:1});
+window.foto=(p,t,titolo=true,sx=-.2)=>{s.misura(innerWidth,innerHeight,sx,0,true);document.getElementById('t').hidden=!titolo;s.disegna(p,t)};window.pronta=1}catch(e){window.errore=String(e&&e.stack||e)}
+</script></html>
